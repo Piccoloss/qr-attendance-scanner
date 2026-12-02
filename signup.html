@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123575">
+    <title>QR Attendance | Sign up</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body data-page="signup">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="QR Attendance home">
+        <img src="assets/DHLA_Logo.jpg" alt="Dee Hwa Liong Academy logo">
+        <span><strong>QR Attendance</strong><small>Dee Hwa Liong Academy</small></span>
+      </a>
+      <div class="header-actions">
+        <nav class="role-tabs" aria-label="Choose your attendance role">
+          <a class="nav-link" href="scanner.html">Teacher</a>
+          <a class="nav-link" href="index.html">Student</a>
+        </nav>
+        <a class="header-signup active" href="signup.html" aria-current="page">Sign up</a>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro">
+        <div class="hero-copy">
+          <p class="eyebrow">CHINESE HERITAGE. FILIPINO FUTURES.</p>
+          <p class="enrollment-badge"><span aria-hidden="true"></span> Student account registration</p>
+          <h1>Join the community.<br><em>Start here.</em></h1>
+          <p>Create a QR attendance account. Your answers are sent to the school's Google Form without leaving this page.</p>
+          <a class="hero-action" href="#signup-card">Create your account <span aria-hidden="true">→</span></a>
+          <p class="hero-location"><span aria-hidden="true">●</span> Sta. Maria Compound, Santolan, Pasig</p>
+        </div>
+        <div class="hero-art" aria-label="Dee Hwa Liong Academy account registration">
+          <div class="hero-crest"><img src="assets/DHLA_Logo.jpg" alt=""></div>
+          <div class="hero-art-caption"><span>DHLA</span><strong>One community.<br>Room to grow.</strong></div>
+        </div>
+      </section>
+
+      <section class="setup-card" aria-label="Data connection status">
+        <div class="setup-content">
+          <p class="small-note">Your answers are posted to the account sign-up Form. Allow time for the public accounts CSV to refresh before signing in.</p>
+          <p class="status" id="connection-status" role="status" aria-live="polite">Connection not configured.</p>
+        </div>
+      </section>
+
+      <section class="card signup-card" id="signup-card">
+        <div class="card-heading">
+          <span class="step-number">01</span>
+          <div>
+            <h2>Create your account</h2>
+            <p>Complete each field, then submit your registration.</p>
+          </div>
+        </div>
+        <form id="signup-form" class="form-stack">
+          <label>
+            Email
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>
+            Password
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" required>
+          </label>
+          <label>
+            Full name
+            <input id="signup-full-name" name="fullName" type="text" autocomplete="name" required>
+          </label>
+          <label>
+            Location
+            <input id="signup-location" name="location" type="text" autocomplete="address-level2" required>
+          </label>
+          <p class="signup-security-note"><strong>Prototype only:</strong> the published accounts sheet exposes passwords. Use a throwaway password that you do not use anywhere else.</p>
+          <button class="button button-primary button-wide" id="signup-submit" type="submit">Send sign-up request</button>
+        </form>
+        <p class="status" id="signup-status" role="status" aria-live="polite"></p>
+        <p class="signup-prompt">Already registered? <a class="inline-link" href="index.html">Student sign in</a></p>
+      </section>
+
+      <p class="prototype-warning"><strong>Prototype only:</strong> account data is stored in a public Google Sheet. Do not enter real passwords or sensitive personal information.</p>
+    </main>
+    <footer>QR Attendance Prototype <span>·</span> Public CSV + Google Forms</footer>
+  </body>
+</html>

@@ -1,285 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Attendance Scanner | Dee Hwa Liong Academy</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8"></script>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #172033;
-      background: #f5f7fb;
-    }
-
-    * { box-sizing: border-box; }
-
-    body { margin: 0; min-height: 100vh; padding: 28px 16px; }
-
-    main {
-      width: min(100%, 520px);
-      margin: 0 auto;
-      padding: 28px;
-      background: #fff;
-      border: 1px solid #e6eaf0;
-      border-radius: 18px;
-      box-shadow: 0 12px 35px rgba(23, 32, 51, .06);
-    }
-
-    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
-    .brand img { width: 58px; height: 58px; object-fit: contain; }
-    .brand h1 { margin: 0; font-size: 17px; line-height: 1.35; }
-    .brand p { margin: 4px 0 0; color: #647084; font-size: 13px; }
-    label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 700; }
-
-    select, input, button {
-      width: 100%;
-      min-height: 46px;
-      border-radius: 10px;
-      font: inherit;
-    }
-
-    select, input {
-      padding: 0 12px;
-      border: 1px solid #d5dce7;
-      color: inherit;
-      background: #fff;
-    }
-
-    button {
-      border: 0;
-      padding: 0 16px;
-      color: white;
-      background: #315a9b;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button:disabled { opacity: .55; cursor: wait; }
-    .field { margin-bottom: 18px; }
-    #loginPanel, #scannerPanel { margin-top: 20px; }
-    #reader { width: 100%; margin-top: 18px; overflow: hidden; }
-    #message { min-height: 24px; margin: 16px 0 0; color: #475569; font-size: 14px; line-height: 1.5; }
-    #message[data-state="error"] { color: #b42318; }
-    #message[data-state="success"] { color: #18794e; }
-    #logoutBtn { margin-top: 10px; color: #475569; background: #eef2f7; }
-    .hint { margin: 12px 0 0; color: #647084; font-size: 12px; line-height: 1.5; }
-    iframe { display: none; }
-
-    @media (max-width: 420px) {
-      body { padding: 14px 10px; }
-      main { padding: 20px; }
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <header class="brand">
-      <img src="assets/DHLA_Logo.jpg" alt="Dee Hwa Liong Academy logo">
-      <div>
-        <h1>Dee Hwa Liong Academy</h1>
-        <p>DEECO Inc. · Attendance</p>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123575">
+    <title>QR Attendance | Student</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body data-page="generator">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="QR Attendance home">
+        <img src="assets/DHLA_Logo.jpg" alt="Dee Hwa Liong Academy logo">
+        <span><strong>QR Attendance</strong><small>Dee Hwa Liong Academy</small></span>
+      </a>
+      <div class="header-actions">
+        <nav class="role-tabs" aria-label="Choose your attendance role">
+          <a class="nav-link" href="scanner.html">Teacher</a>
+          <a class="nav-link active" href="index.html" aria-current="page">Student</a>
+        </nav>
+        <a class="header-signup" href="signup.html">Sign up</a>
       </div>
     </header>
 
-    <section id="loginPanel">
-      <h2>Teacher sign in</h2>
-      <p class="hint">Enter the attendance PIN provided by your administrator.</p>
-      <form id="loginForm">
-        <div class="field">
-          <label for="pin">Teacher PIN</label>
-          <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <main class="page-shell">
+      <section class="intro">
+        <div class="hero-copy">
+          <p class="eyebrow">CHINESE HERITAGE. FILIPINO FUTURES.</p>
+          <p class="enrollment-badge"><span aria-hidden="true"></span> Attendance is open</p>
+          <h1>Every day,<br><em>purposeful lives.</em></h1>
+          <p>Students can generate today's attendance QR for the DHLA community. Sign in to begin.</p>
+          <a class="hero-action" href="#signin-card">Student sign in <span aria-hidden="true">→</span></a>
+          <p class="hero-location"><span aria-hidden="true">●</span> Sta. Maria Compound, Santolan, Pasig</p>
         </div>
-        <button id="loginBtn" type="submit">Sign in</button>
-      </form>
-    </section>
+        <div class="hero-art" aria-label="Dee Hwa Liong Academy attendance">
+          <div class="hero-crest"><img src="assets/DHLA_Logo.jpg" alt=""></div>
+          <div class="hero-art-caption"><span>DHLA</span><strong>One community.<br>Room to grow.</strong></div>
+        </div>
+      </section>
 
-    <section id="scannerPanel" hidden>
-      <h2>Record attendance</h2>
-      <div class="field">
-        <label for="section">Class section</label>
-        <select id="section">
-          <option value="Amethyst">Amethyst</option>
-          <option value="Kunzite">Kunzite</option>
-          <option value="Quartz">Quartz</option>
-        </select>
-      </div>
-      <button id="startBtn" type="button">Start camera</button>
-      <div id="reader"></div>
-      <p id="message" role="status" aria-live="polite">Choose a section and start the camera.</p>
-      <button id="logoutBtn" type="button">Sign out</button>
-    </section>
-  </main>
+      <section class="setup-card" aria-label="Data connection status">
+        <div class="setup-content">
+          <p class="small-note">CSV and Google Form URLs are hard-coded in <code>app.js</code>. The accounts CSV is public, so use throwaway passwords only.</p>
+          <p class="status" id="connection-status" role="status" aria-live="polite">Connection not configured.</p>
+        </div>
+      </section>
 
-  <iframe name="appsScriptResponse" title="Attendance service response"></iframe>
-  <form id="apiForm" method="post" target="appsScriptResponse" hidden>
-    <input name="action">
-    <input name="payload">
-  </form>
+      <section class="card auth-card" id="signin-card">
+        <div class="card-heading">
+          <span class="step-number">01</span>
+          <div>
+            <h2>Sign in</h2>
+            <p>Use an account listed in the published accounts CSV.</p>
+          </div>
+        </div>
+        <form id="signin-form" class="form-stack">
+          <label>
+            Account email
+            <input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="button button-primary button-wide" type="submit">Sign in to generate a QR</button>
+        </form>
+        <p class="signup-prompt">Need an account? <a class="inline-link" href="signup.html">Sign up here</a></p>
+        <p class="status" id="signin-status" role="status" aria-live="polite"></p>
+      </section>
 
-  <script>
-    // Replace this with the deployed Apps Script web app URL from the setup guide.
-    const SCRIPT_URL = "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE";
-    const SESSION_KEY = "dhlaAttendanceSession";
-    const responseFrame = document.querySelector('iframe[name="appsScriptResponse"]');
-    const apiForm = document.getElementById("apiForm");
-    const loginPanel = document.getElementById("loginPanel");
-    const scannerPanel = document.getElementById("scannerPanel");
-    const message = document.getElementById("message");
-    let sessionToken = sessionStorage.getItem(SESSION_KEY) || "";
-    let scanner = null;
-    let processing = false;
-    let pendingResponse = null;
+      <section class="card generator-card hidden" id="generator-card">
+        <div class="card-heading">
+          <span class="step-number">02</span>
+          <div>
+            <h2>Your attendance QR</h2>
+            <p>Today’s date and time use this device’s timezone. Location is captured as GPS coordinates.</p>
+          </div>
+        </div>
+        <div class="signed-in-row">
+          <div>
+            <span class="field-caption">SIGNED IN AS</span>
+            <strong id="account-name"></strong>
+          </div>
+          <button class="text-button" id="sign-out" type="button">Sign out</button>
+        </div>
+        <form id="generate-form" class="form-stack">
+          <p class="small-note">Your browser will request location permission if needed. Coordinates are included in the QR.</p>
+          <button class="button button-primary button-wide" id="generate-button" type="submit">Generate attendance QR</button>
+        </form>
+        <div class="qr-result hidden" id="qr-result">
+          <div class="qr-code" id="qr-code" role="img" aria-label="Your attendance QR code"></div>
+          <div class="qr-details">
+            <strong id="qr-account"></strong>
+            <span id="qr-datetime"></span>
+            <span id="qr-location"></span>
+            <button class="button button-secondary" id="download-qr" type="button">Download QR image</button>
+          </div>
+        </div>
+        <p class="status" id="generate-status" role="status" aria-live="polite"></p>
+      </section>
 
-    window.addEventListener("message", function(event) {
-      if (event.source !== responseFrame.contentWindow || !pendingResponse) return;
-      const resolve = pendingResponse;
-      pendingResponse = null;
-      resolve(event.data);
-    });
-
-    function callApi(action, payload) {
-      if (!SCRIPT_URL.startsWith("https://script.google.com/")) {
-        return Promise.reject(new Error("Set SCRIPT_URL to the deployed Apps Script web app URL."));
-      }
-
-      return new Promise(function(resolve, reject) {
-        if (pendingResponse) {
-          reject(new Error("An attendance request is already in progress."));
-          return;
-        }
-
-        pendingResponse = resolve;
-        apiForm.action = SCRIPT_URL;
-        apiForm.elements.namedItem("action").value = action;
-        apiForm.elements.namedItem("payload").value = JSON.stringify(payload);
-        apiForm.submit();
-
-        window.setTimeout(function() {
-          if (!pendingResponse) return;
-          pendingResponse = null;
-          reject(new Error("The attendance service did not respond. Check your connection and try again."));
-        }, 20000);
-      });
-    }
-
-    function showMessage(text, state) {
-      message.textContent = text;
-      message.dataset.state = state || "";
-    }
-
-    function signedIn() {
-      loginPanel.hidden = true;
-      scannerPanel.hidden = false;
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async function(event) {
-      event.preventDefault();
-      const button = document.getElementById("loginBtn");
-      button.disabled = true;
-      button.textContent = "Signing in…";
-
-      try {
-        const result = await callApi("login", { pin: document.getElementById("pin").value });
-        if (!result.success) throw new Error(result.message);
-        sessionToken = result.sessionToken;
-        sessionStorage.setItem(SESSION_KEY, sessionToken);
-        document.getElementById("pin").value = "";
-        signedIn();
-      } catch (error) {
-        window.alert(error.message);
-      } finally {
-        button.disabled = false;
-        button.textContent = "Sign in";
-      }
-    });
-
-    async function recordAttendance(token) {
-      if (processing) return;
-      processing = true;
-      showMessage("Checking QR code and recording attendance…");
-
-      try {
-        const result = await callApi("scan", {
-          token: token.trim(),
-          section: document.getElementById("section").value,
-          sessionToken: sessionToken
-        });
-
-        if (!result.success) {
-          if (result.expiredSession) {
-            await signOut();
-            throw new Error("Your teacher session expired. Please sign in again.");
-          }
-          throw new Error(result.message);
-        }
-
-        showMessage(result.name + " · " + result.section + " · " + result.time, "success");
-      } catch (error) {
-        showMessage(error.message, "error");
-      } finally {
-        window.setTimeout(async function() {
-          processing = false;
-          if (scanner) {
-            try {
-              await scanner.resume();
-            } catch (error) {
-              showMessage("Attendance was processed. Restart the camera to scan again.", "error");
-            }
-          }
-        }, 1800);
-      }
-    }
-
-    document.getElementById("startBtn").addEventListener("click", async function() {
-      const button = document.getElementById("startBtn");
-      button.disabled = true;
-
-      try {
-        if (!window.Html5Qrcode) throw new Error("The camera scanner library could not be loaded.");
-        if (!scanner) scanner = new Html5Qrcode("reader");
-        const cameras = await Html5Qrcode.getCameras();
-        if (!cameras.length) throw new Error("No camera was found on this device.");
-        const camera = cameras.find(function(item) {
-          return /back|rear|environment/i.test(item.label);
-        }) || cameras[0];
-
-        await scanner.start(
-          camera.id,
-          { fps: 10, qrbox: { width: 240, height: 240 } },
-          recordAttendance
-        );
-        showMessage("Camera ready. Scan today's student QR code.");
-      } catch (error) {
-        showMessage("Camera error: " + error.message, "error");
-        button.disabled = false;
-      }
-    });
-
-    async function signOut() {
-      sessionToken = "";
-      sessionStorage.removeItem(SESSION_KEY);
-      if (scanner) {
-        const activeScanner = scanner;
-        scanner = null;
-        try {
-          await activeScanner.stop();
-        } catch (error) {
-          showMessage("Camera shutdown warning: " + error.message, "error");
-        }
-        try {
-          activeScanner.clear();
-        } catch (error) {
-          showMessage("Camera cleanup warning: " + error.message, "error");
-        }
-      }
-      scannerPanel.hidden = true;
-      loginPanel.hidden = false;
-    }
-
-    document.getElementById("logoutBtn").addEventListener("click", signOut);
-    if (sessionToken) signedIn();
-  </script>
-</body>
+      <p class="prototype-warning"><strong>Prototype only:</strong> account passwords are public in the CSV, QR contents are unsigned, and each QR contains device coordinates. Use throwaway credentials and data only.</p>
+    </main>
+    <footer>QR Attendance Prototype <span>·</span> Public CSV + Google Forms</footer>
+  </body>
 </html>
